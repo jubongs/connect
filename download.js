@@ -2,40 +2,56 @@ const gate = document.getElementById("passwordModal");
 const number = document.getElementById("password");
 const status = document.getElementById("message");
 const submit = document.getElementById("confirmBtn");
+const connectionError = "인증 서버에 연결할 수 없습니다.";
+const downloadError = "프로그램 다운로드에 실패했습니다.";
+
 document.getElementById("downloadBtn").onclick = () => {
   status.textContent = "";
   gate.showModal();
 };
 document.getElementById("cancelBtn").onclick = () => gate.close();
 gate.addEventListener("close", () => { number.value = ""; });
+
 document.getElementById("downloadForm").onsubmit = async event => {
   event.preventDefault();
+  const enteredNumber = number.value;
+  number.value = "";
   submit.disabled = true;
   status.textContent = "다운로드 인증 중";
+  let failureMessage = connectionError;
+
   try {
     const config = await fetch("./connection.json", { cache: "no-store", redirect: "error" });
     if (!config.ok) throw new Error("Connection settings are unavailable.");
     const { api } = await config.json();
-    if (!api) {
-      status.textContent = "다운로드 서버 연결을 준비 중입니다.";
-      return;
+    if (!/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.trycloudflare\.com$/.test(api)) {
+      throw new Error("Invalid Quick Tunnel origin.");
     }
-    const endpoint = new URL(api);
-    if (endpoint.protocol !== "https:" || endpoint.origin !== api || endpoint.port) {
-      throw new Error("Expected an HTTPS origin.");
-    }
-    const response = await fetch(new URL("/api/download", endpoint), {
+    const response = await fetch(new URL("/api/download", api), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ number: number.value }),
+      body: JSON.stringify({ number: enteredNumber }),
       redirect: "error",
     });
-    number.value = "";
     if (!response.ok) {
-      status.textContent = response.status === 403 ? "번호를 다시 확인해 주세요." : "다운로드 서버를 확인해 주세요.";
+      const error = await response.json().catch(() => null);
+      if (response.status === 403 && error?.detail === "Download denied") {
+        status.textContent = "사업자등록번호를 확인해 주세요.";
+      } else if (error?.detail === "Release unavailable" || response.status === 429) {
+        status.textContent = downloadError;
+      } else {
+        status.textContent = connectionError;
+      }
       return;
     }
-    const url = URL.createObjectURL(await response.blob());
+
+    failureMessage = downloadError;
+    if (!/^application\/zip(?:;|$)/i.test(response.headers.get("Content-Type") || "")) {
+      throw new Error("Expected the Windows ZIP.");
+    }
+    const archive = await response.blob();
+    if (!archive.size) throw new Error("Empty download.");
+    const url = URL.createObjectURL(archive);
     const link = document.createElement("a");
     link.href = url;
     link.download = "CNCMEDITECH_MIS_Connect-x64.zip";
@@ -43,7 +59,7 @@ document.getElementById("downloadForm").onsubmit = async event => {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     gate.close();
   } catch {
-    status.textContent = "다운로드 연결에 실패했습니다.";
+    status.textContent = failureMessage;
   } finally {
     submit.disabled = false;
   }
