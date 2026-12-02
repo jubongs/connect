@@ -3,6 +3,8 @@ const number = document.getElementById("password");
 const status = document.getElementById("message");
 const submit = document.getElementById("confirmBtn");
 const connectionError = "인증 서버에 연결할 수 없습니다.";
+const invitation = new URLSearchParams(location.hash.slice(1)).get("invite");
+if (invitation) history.replaceState(null, "", location.pathname + location.search);
 const downloadError = "프로그램 다운로드에 실패했습니다.";
 
 document.getElementById("downloadBtn").onclick = () => {
@@ -30,13 +32,15 @@ document.getElementById("downloadForm").onsubmit = async event => {
     const response = await fetch(new URL("/api/download", api), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ number: enteredNumber }),
+      body: JSON.stringify({ number: enteredNumber, ...(invitation && { invitation }) }),
       redirect: "error",
     });
     if (!response.ok) {
       const error = await response.json().catch(() => null);
       if (response.status === 403 && error?.detail === "Download denied") {
         status.textContent = "사업자등록번호를 확인해 주세요.";
+      } else if (response.status === 403 && error?.detail === "Invitation denied") {
+        status.textContent = "초대 링크가 만료되었거나 이미 사용되었습니다.";
       } else if (error?.detail === "Release unavailable" || response.status === 429) {
         status.textContent = downloadError;
       } else {
