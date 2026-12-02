@@ -98,6 +98,7 @@ footer a { color: #64748b; text-decoration: none; }
   text-align: center;
   letter-spacing: 4px;
 }
+.access-code { letter-spacing: normal; }
 .actions { display: flex; gap: 10px; margin-top: 12px; }
 .actions button {
   flex: 1;
@@ -138,7 +139,7 @@ footer a { color: #64748b; text-decoration: none; }
     </button>
 
     <div class="note">
-      자동 접속은 비공개 초대 링크에서 받은 ZIP으로 시작합니다. 압축을 모두 풀고 Start-MIS-Connect.cmd를 실행하세요.
+      인증 후 받은 ZIP의 압축을 모두 풀고 Start-MIS-Connect.cmd를 실행하세요.
     </div>
   </section>
 
@@ -150,7 +151,7 @@ footer a { color: #64748b; text-decoration: none; }
 <dialog class="modal" id="passwordModal" aria-labelledby="download-heading">
   <div class="modal-box">
     <h2 id="download-heading">다운로드 인증</h2>
-    <p>회사 사업자등록번호 10자리를 입력해 주세요.</p>
+    <p>회사 사업자등록번호 10자리와 비공개 접속코드를 입력해 주세요.</p>
 
     <form id="downloadForm">
       <input
@@ -167,6 +168,20 @@ footer a { color: #64748b; text-decoration: none; }
         required
       >
 
+      <input
+        class="password access-code"
+        aria-label="비공개 접속코드"
+        id="accessCode"
+        type="password"
+        pattern="[A-Za-z0-9_\-]{43}"
+        maxlength="43"
+        placeholder="비공개 접속코드"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        required
+      >
+
       <div class="actions">
         <button type="button" class="cancel" id="cancelBtn">
           취소
@@ -180,6 +195,6 @@ footer a { color: #64748b; text-decoration: none; }
     <div class="message" id="message" role="status"></div>
   </div>
 </dialog>
-<script src="download.js?v=20261202-invitation"></script>
+<script src="download.js?v=20261202-access-code"></script>
 </body>
 </html>
