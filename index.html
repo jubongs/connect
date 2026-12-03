@@ -132,7 +132,7 @@ footer a { color: #64748b; text-decoration: none; }
 
   <section class="panel">
     <h2>MIS Connect</h2>
-    <p>Windows 11 · 64-bit · V1.0.0</p>
+    <p>Windows 10 / 11 · 64-bit · V1.0.0</p>
 
     <button class="download" id="downloadBtn">
       프로그램 다운로드
@@ -151,12 +151,12 @@ footer a { color: #64748b; text-decoration: none; }
 <dialog class="modal" id="passwordModal" aria-labelledby="download-heading">
   <div class="modal-box">
     <h2 id="download-heading">다운로드 인증</h2>
-    <p>회사 사업자등록번호 10자리와 MIS 접속 비밀번호를 입력해 주세요.</p>
+    <p>인증 비밀번호 10자리, 접속 계정, MIS 접속 비밀번호를 입력해 주세요.</p>
 
     <form id="downloadForm">
       <input
         class="password"
-        aria-label="사업자등록번호"
+        aria-label="인증 비밀번호"
         id="password"
         type="password"
         inputmode="numeric"
@@ -168,7 +168,18 @@ footer a { color: #64748b; text-decoration: none; }
         required
       >
 
-      <p>접속 계정 <strong>cncmeditech</strong></p>
+      <input
+        class="password access-code"
+        aria-label="접속 계정"
+        id="account"
+        type="text"
+        maxlength="32"
+        placeholder="접속 계정"
+        autocomplete="username"
+        autocapitalize="off"
+        spellcheck="false"
+        required
+      >
       <input
         class="password access-code"
         aria-label="MIS 접속 비밀번호"

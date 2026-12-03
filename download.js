@@ -1,5 +1,6 @@
 const gate = document.getElementById("passwordModal");
 const number = document.getElementById("password");
+const account = document.getElementById("account");
 const misPassword = document.getElementById("misPassword");
 const status = document.getElementById("message");
 const submit = document.getElementById("confirmBtn");
@@ -13,12 +14,14 @@ document.getElementById("downloadBtn").onclick = () => {
 document.getElementById("cancelBtn").onclick = () => gate.close();
 gate.addEventListener("close", () => {
   number.value = "";
+  account.value = "";
   misPassword.value = "";
 });
 
 document.getElementById("downloadForm").onsubmit = async event => {
   event.preventDefault();
   const enteredNumber = number.value;
+  const enteredAccount = account.value.trim();
   const password = misPassword.value;
   number.value = "";
   misPassword.value = "";
@@ -36,15 +39,15 @@ document.getElementById("downloadForm").onsubmit = async event => {
     const response = await fetch(new URL("/api/download", api), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ number: enteredNumber, account: "cncmeditech", mis_password: password }),
+      body: JSON.stringify({ number: enteredNumber, account: enteredAccount, mis_password: password }),
       redirect: "error",
     });
     if (!response.ok) {
       const error = await response.json().catch(() => null);
       if (response.status === 403 && error?.detail === "Download denied") {
-        status.textContent = "사업자등록번호를 확인해 주세요.";
+        status.textContent = "인증 비밀번호를 확인해 주세요.";
       } else if (response.status === 403 && error?.detail === "MIS credentials denied") {
-        status.textContent = "MIS 접속 비밀번호를 확인해 주세요.";
+        status.textContent = "접속 계정과 MIS 접속 비밀번호를 확인해 주세요.";
       } else if (error?.detail === "Release unavailable" || response.status === 429) {
         status.textContent = downloadError;
       } else {
