@@ -151,7 +151,7 @@ footer a { color: #64748b; text-decoration: none; }
 <dialog class="modal" id="passwordModal" aria-labelledby="download-heading">
   <div class="modal-box">
     <h2 id="download-heading">다운로드 인증</h2>
-    <p>회사 사업자등록번호 10자리와 비공개 접속코드를 입력해 주세요.</p>
+    <p>회사 사업자등록번호 10자리와 MIS 접속 비밀번호를 입력해 주세요.</p>
 
     <form id="downloadForm">
       <input
@@ -168,14 +168,14 @@ footer a { color: #64748b; text-decoration: none; }
         required
       >
 
+      <p>접속 계정 <strong>cncmeditech</strong></p>
       <input
         class="password access-code"
-        aria-label="비공개 접속코드"
-        id="accessCode"
+        aria-label="MIS 접속 비밀번호"
+        id="misPassword"
         type="password"
-        pattern="[A-Za-z0-9_\-]{43}"
-        maxlength="43"
-        placeholder="비공개 접속코드"
+        maxlength="256"
+        placeholder="MIS 접속 비밀번호"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -195,6 +195,6 @@ footer a { color: #64748b; text-decoration: none; }
     <div class="message" id="message" role="status"></div>
   </div>
 </dialog>
-<script src="download.js?v=20261202-access-code"></script>
+<script src="download.js?v=20261203-mis-account"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 const gate = document.getElementById("passwordModal");
 const number = document.getElementById("password");
-const code = document.getElementById("accessCode");
+const misPassword = document.getElementById("misPassword");
 const status = document.getElementById("message");
 const submit = document.getElementById("confirmBtn");
 const connectionError = "인증 서버에 연결할 수 없습니다.";
@@ -13,15 +13,15 @@ document.getElementById("downloadBtn").onclick = () => {
 document.getElementById("cancelBtn").onclick = () => gate.close();
 gate.addEventListener("close", () => {
   number.value = "";
-  code.value = "";
+  misPassword.value = "";
 });
 
 document.getElementById("downloadForm").onsubmit = async event => {
   event.preventDefault();
   const enteredNumber = number.value;
-  const invitation = code.value;
+  const password = misPassword.value;
   number.value = "";
-  code.value = "";
+  misPassword.value = "";
   submit.disabled = true;
   status.textContent = "다운로드 인증 중";
   let failureMessage = connectionError;
@@ -36,15 +36,15 @@ document.getElementById("downloadForm").onsubmit = async event => {
     const response = await fetch(new URL("/api/download", api), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ number: enteredNumber, invitation }),
+      body: JSON.stringify({ number: enteredNumber, account: "cncmeditech", mis_password: password }),
       redirect: "error",
     });
     if (!response.ok) {
       const error = await response.json().catch(() => null);
       if (response.status === 403 && error?.detail === "Download denied") {
         status.textContent = "사업자등록번호를 확인해 주세요.";
-      } else if (response.status === 403 && error?.detail === "Invitation denied") {
-        status.textContent = "비공개 접속코드가 올바르지 않거나 만료되었습니다.";
+      } else if (response.status === 403 && error?.detail === "MIS credentials denied") {
+        status.textContent = "MIS 접속 비밀번호를 확인해 주세요.";
       } else if (error?.detail === "Release unavailable" || response.status === 429) {
         status.textContent = downloadError;
       } else {
